@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر دفع المسيّرات | Drone Propulsion Lab — المبرمج مرتضى</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23ef2b2b%27/%3E%3Ccircle cx=%2735%27 cy=%2744%27 r=%279%27 fill=%27white%27/%3E%3Ccircle cx=%2765%27 cy=%2744%27 r=%279%27 fill=%27white%27/%3E%3Ccircle cx=%2735%27 cy=%2746%27 r=%274%27 fill=%27%23111%27/%3E%3Ccircle cx=%2765%27 cy=%2746%27 r=%274%27 fill=%27%23111%27/%3E%3C/svg%3E">
+<meta name="description" content="حاسبة دفع حقيقية للمسيّرات: محرك ومروحة وبطارية، دفع وخانق تحويم وزمن طيران وفحوص سلامة. Real drone propulsion calculator by Programmer Mortada.">
+<style>
+:root{--bg:#07131c;--bg2:#0b2233;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.11);--line:rgba(255,255,255,.16);
+--txt:#eef7fb;--mut:#9fc3d4;--acc:#22d3ee;--acc2:#fb923c;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--red:#ef2b2b;
+--r:18px;--shadow:0 18px 50px rgba(0,0,0,.45)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#155e75 0,transparent 55%),radial-gradient(900px 550px at 5% 110%,#7c2d12 0,transparent 50%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh;padding:14px 14px 110px}
+.wrap{max-width:1180px;margin:auto}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,var(--glass2),var(--glass));backdrop-filter:blur(14px);box-shadow:var(--shadow);animation:rise .6s ease both}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:64px;height:64px;flex:none;position:relative}
+.logo .prop{transform-origin:32px 32px;animation:spin var(--spinDur,.5s) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(22px,4.5vw,34px);line-height:1.15}
+.sub{color:var(--mut);font-size:14px;margin-top:4px;max-width:640px}
+.credit{color:var(--acc2);font-weight:700;font-size:14px;margin-top:5px}
+.btn{border:1px solid var(--line);background:var(--glass2);color:var(--txt);padding:10px 16px;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;transition:transform .18s,background .18s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.18)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#0369a1,#c2410c);border:none}
+section{margin-top:16px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(150deg,var(--glass2),var(--glass));backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:18px;animation:rise .6s ease both}
+h2{font-size:20px;display:flex;gap:9px;align-items:center;margin-bottom:6px}
+h2 .ic{width:26px;height:26px;color:var(--acc)}
+.hint{color:var(--mut);font-size:13.5px;line-height:1.7}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:14px}
+.kpi{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:rgba(0,0,0,.22);position:relative;overflow:hidden;transition:transform .2s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::after{content:"";position:absolute;inset-inline:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));transform-origin:left}
+@keyframes barIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.kpi .lab{color:var(--mut);font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center}
+.kpi .lab svg{width:17px;height:17px;color:var(--acc)}
+.kpi .val{font-size:27px;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums}
+.kpi .unit{font-size:13px;color:var(--mut);font-weight:700}
+.kpi .note{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.5}
+.gaugeWrap{display:grid;grid-template-columns:210px 1fr;gap:16px;align-items:center;margin-top:14px}
+@media(max-width:640px){.gaugeWrap{grid-template-columns:1fr;justify-items:center}}
+.gauge{width:200px;height:200px}
+.gauge .needle{transform-origin:100px 100px;transition:transform .7s cubic-bezier(.34,1.4,.4,1)}
+.warns{display:flex;flex-direction:column;gap:8px}
+.warn{border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.6;border:1px solid;display:flex;gap:9px}
+.warn svg{width:20px;height:20px;flex:none;margin-top:2px}
+.warn.ok{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.45)}
+.warn.mid{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.5)}
+.warn.bad{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.55)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tab{border:1px solid var(--line);background:var(--glass);color:var(--txt);padding:10px 18px;border-radius:999px;cursor:pointer;font:inherit;font-weight:800;transition:all .2s}
+.tab.on{background:linear-gradient(135deg,#0369a1,#c2410c);border-color:transparent;transform:translateY(-2px)}
+.panel{display:none}.panel.on{display:block;animation:rise .45s ease both}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin-top:14px}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--mut);margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt);font:inherit;font-size:16px;transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.25)}
+.field small{color:var(--mut);font-size:11.5px;display:block;margin-top:4px;line-height:1.5}
+.groupT{grid-column:1/-1;font-weight:900;color:var(--acc);margin-top:8px;font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+#compareTable{min-width:640px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-size:12.5px}
+tr{transition:background .15s}tr:hover{background:rgba(255,255,255,.05)}
+canvas.chart{width:100%;height:300px;display:block;margin-top:10px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:var(--r)}
+.rowBtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.log{margin-top:12px;font-size:13px;color:var(--mut);max-height:150px;overflow:auto;line-height:1.9}
+.log b{color:var(--acc)}
+footer{margin-top:18px;text-align:center;color:var(--mut);font-size:13px;line-height:1.9}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.pill.ok{background:rgba(52,211,153,.2);color:#6ee7b7}.pill.mid{background:rgba(251,191,36,.2);color:#fcd34d}.pill.bad{background:rgba(248,113,113,.2);color:#fca5a5}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 28%,#ff8a8a,#ef2b2b 55%,#b91c1c);cursor:pointer;z-index:60;box-shadow:0 14px 34px rgba(239,43,43,.45);transition:transform .2s;padding:0}
+#sabBtn:hover{transform:scale(1.08)}#sabBtn:active{transform:scale(.94)}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;width:6.5px;height:6.5px;background:#111;border-radius:50%;left:3.2px;top:5px;transition:transform .08s linear}
+#sabPanel{visibility:hidden;position:fixed;bottom:96px;inset-inline-end:16px;width:min(390px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 120px));display:flex;flex-direction:column;border-radius:22px;border:1px solid var(--line);background:rgba(8,25,38,.97);backdrop-filter:blur(16px);box-shadow:var(--shadow);z-index:61;opacity:0;pointer-events:none;transform:translateY(16px) scale(.97);transition:all .32s cubic-bezier(.34,1.3,.4,1)}
+#sabPanel.open{opacity:1;pointer-events:auto;transform:none;visibility:visible}
+.sabHead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.sabHead b{font-size:17px}.sabHead small{color:var(--mut);display:block;font-size:12px}
+#sabMsgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.65}
+.msg{padding:10px 13px;border-radius:16px;max-width:88%;white-space:pre-wrap;word-break:break-word;animation:rise .3s ease both}
+.msg.bot{background:var(--glass2);align-self:flex-start;border-start-start-radius:4px}
+.msg.me{background:linear-gradient(135deg,#0891b2,#0369a1);align-self:flex-end;border-end-end-radius:4px}
+.msg .dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-inline-end:4px;animation:blink 1s infinite}
+.msg .dots i:nth-child(2){animation-delay:.2s}.msg .dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.sabQuick{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+.sabQuick button{border:1px solid var(--line);background:var(--glass);color:var(--txt);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;transition:all .18s}
+.sabQuick button:hover{background:rgba(34,211,238,.2);transform:translateY(-1px)}
+.sabIn{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sabIn input{flex:1;padding:12px;font-size:16px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font:inherit;min-width:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <g class="prop" id="logoProp"><ellipse cx="32" cy="13" rx="6" ry="12" fill="#22d3ee" opacity=".9"/><ellipse cx="32" cy="51" rx="6" ry="12" fill="#fb923c" opacity=".9"/><ellipse cx="13" cy="32" rx="12" ry="6" fill="#22d3ee" opacity=".55"/><ellipse cx="51" cy="32" rx="12" ry="6" fill="#fb923c" opacity=".55"/></g>
+      <circle cx="32" cy="32" r="8" fill="#0b2233" stroke="#eef7fb" stroke-width="2.5"/><circle cx="32" cy="32" r="3" fill="#fb923c"/>
+    </svg>
+    <div>
+      <h1 data-ar="مختبر دفع المسيّرات" data-en="Drone Propulsion Lab">مختبر دفع المسيّرات</h1>
+      <p class="sub" data-ar="محرك + مروحة + بطارية = دفع حقيقي محسوب: خانق التحويم، زمن الطيران، التيار، وفحوص السلامة — قبل ما تشتري أو تطير." data-en="Motor + propeller + battery = real computed thrust: hover throttle, flight time, current and safety checks — before you buy or fly.">محرك + مروحة + بطارية = دفع حقيقي محسوب: خانق التحويم، زمن الطيران، التيار، وفحوص السلامة — قبل ما تشتري أو تطير.</p>
+      <p class="credit" data-ar="المبرمج مرتضى · Programmer Mortada" data-en="Programmer Mortada · المبرمج مرتضى">المبرمج مرتضى · Programmer Mortada</p>
+    </div>
+  </div>
+  <button class="btn" id="langBtn">English</button>
+</header>
+
+<section id="dash">
+  <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.6" fill="currentColor"/></svg>
+  <span data-ar="لوحة التحكم — مؤشرات حية من إعدادك" data-en="Dashboard — live indicators from your setup">لوحة التحكم — مؤشرات حية من إعدادك</span></h2>
+  <p class="hint" data-ar="كل رقم محسوب فعلياً من مدخلاتك بمعادلات دفع المروحة (T = Ct·ρ·n²·D⁴) وكثافة هواء الارتفاع والحرارة. غيّر أي قيمة وتتحدث اللوحة فوراً. التقديرات هندسية — تحقق دائماً بقياس دفع فعلي قبل الطيران." data-en="Every number is computed from your inputs with propeller thrust equations (T = Ct·ρ·n²·D⁴) and altitude/temperature air density. Change any value and the dashboard updates instantly. These are engineering estimates — always verify with a real thrust stand before flying.">كل رقم محسوب فعلياً من مدخلاتك بمعادلات دفع المروحة (T = Ct·ρ·n²·D⁴) وكثافة هواء الارتفاع والحرارة. غيّر أي قيمة وتتحدث اللوحة فوراً. التقديرات هندسية — تحقق دائماً بقياس دفع فعلي قبل الطيران.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="gaugeWrap">
+    <svg class="gauge" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M25.7 134.7 A82 82 0 1 1 174.3 134.7" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="15" stroke-linecap="round"/>
+      <path id="gaugeArc" d="M25.7 134.7 A82 82 0 1 1 174.3 134.7" fill="none" stroke="url(#gg)" stroke-width="15" stroke-linecap="round" stroke-dasharray="329.2" stroke-dashoffset="329.2" style="transition:stroke-dashoffset .7s ease"/>
+      <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".55" stop-color="#22d3ee"/><stop offset=".8" stop-color="#fbbf24"/><stop offset="1" stop-color="#f87171"/></linearGradient></defs>
+      <g class="needle" id="needle"><path d="M100 100 L100 38" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/></g>
+      <circle cx="100" cy="100" r="10" fill="#0b2233" stroke="#eef7fb" stroke-width="2.5"/>
+      <text x="100" y="140" text-anchor="middle" fill="#eef7fb" font-size="25" font-weight="900" id="gaugeVal">–</text>
+      <text x="100" y="162" text-anchor="middle" fill="#9fc3d4" font-size="12" font-weight="700" id="gaugeLab">خانق التحويم</text>
+    </svg>
+    <div class="warns" id="warns" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="tabs" role="tablist">
+  <button class="tab on" role="tab" aria-selected="true" aria-controls="panel-setup" data-tab="setup" data-ar="⚙️ الإعداد" data-en="⚙️ Setup">⚙️ الإعداد</button>
+  <button class="tab" role="tab" aria-selected="false" aria-controls="panel-curves" data-tab="curves" data-ar="📈 المنحنيات" data-en="📈 Curves">📈 المنحنيات</button>
+  <button class="tab" role="tab" aria-selected="false" aria-controls="panel-compare" data-tab="compare" data-ar="⚖️ مقارنة الإعدادات" data-en="⚖️ Compare setups">⚖️ مقارنة الإعدادات</button>
+  <button class="tab" role="tab" aria-selected="false" aria-controls="panel-guide" data-tab="guide" data-ar="📘 الدليل والمعادلات" data-en="📘 Guide & formulas">📘 الدليل والمعادلات</button>
+</div>
+
+<section class="panel on" role="tabpanel" id="panel-setup">
+  <h2><span data-ar="إعداد منظومة الدفع" data-en="Propulsion setup">إعداد منظومة الدفع</span></h2>
+  <p class="hint" data-ar="اختر مثالاً جاهزاً كنقطة بداية ثم عدّل القيم لأجزائك الحقيقية (من ورقة بيانات المحرك والمروحة والبطارية). الأمثلة تقريبية وليست بيانات مصنّع." data-en="Pick a preset as a starting point, then edit values to your real parts (from motor/prop/battery datasheets). Presets are approximations, not manufacturer data.">اختر مثالاً جاهزاً كنقطة بداية ثم عدّل القيم لأجزائك الحقيقية (من ورقة بيانات المحرك والمروحة والبطارية). الأمثلة تقريبية وليست بيانات مصنّع.</p>
+  <div class="grid" id="form"></div>
+  <div class="rowBtns">
+    <button class="btn primary" id="saveSetup" data-ar="حفظ هذا الإعداد للمقارنة" data-en="Save setup for comparison">حفظ هذا الإعداد للمقارنة</button>
+    <button class="btn" id="expJson" data-ar="تصدير تقرير JSON" data-en="Export JSON report">تصدير تقرير JSON</button>
+    <button class="btn" id="expCsv" data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</button>
+    <button class="btn" id="copySum" data-ar="نسخ ملخص" data-en="Copy summary">نسخ ملخص</button>
+  </div>
+  <div style="overflow:auto"><table id="detail"></table></div>
+  <div class="log" id="log"></div>
+</section>
+
+<section class="panel" role="tabpanel" id="panel-curves">
+  <h2><span data-ar="منحنيات محسوبة من إعدادك" data-en="Curves computed from your setup">منحنيات محسوبة من إعدادك</span></h2>
+  <p class="hint" id="curveHint1"></p>
+  <canvas class="chart" id="chartThrottle" role="img" aria-label="Thrust and power versus throttle chart"></canvas>
+  <p class="hint" id="curveHint2" style="margin-top:14px"></p>
+  <canvas class="chart" id="chartPayload" role="img" aria-label="Added payload effect chart"></canvas>
+</section>
+
+<section class="panel" role="tabpanel" id="panel-compare">
+  <h2><span data-ar="مقارنة إعدادات محفوظة" data-en="Compare saved setups">مقارنة إعدادات محفوظة</span></h2>
+  <p class="hint" data-ar="احفظ إعدادات مختلفة (مثلاً 4S مقابل 6S، أو مروحة أكبر) وقارنها جنباً إلى جنب. تُحفظ على جهازك فقط." data-en="Save different setups (e.g. 4S vs 6S, or a bigger prop) and compare side by side. Stored only on your device.">احفظ إعدادات مختلفة (مثلاً 4S مقابل 6S، أو مروحة أكبر) وقارنها جنباً إلى جنب. تُحفظ على جهازك فقط.</p>
+  <div style="overflow:auto"><table id="compareTable"></table></div>
+  <div class="rowBtns"><button class="btn" id="clearSaved" data-ar="مسح كل المحفوظ" data-en="Clear all saved">مسح كل المحفوظ</button></div>
+</section>
+
+<section class="panel" role="tabpanel" id="panel-guide">
+  <h2><span data-ar="كيف تقرأ النتائج؟" data-en="How to read the results">كيف تقرأ النتائج؟</span></h2>
+  <div class="hint" id="guideBody" style="font-size:14.5px"></div>
+</section>
+
+<footer>
+  <span data-ar="مختبر دفع المسيّرات — المبرمج مرتضى / Programmer Mortada · أداة تخطيط هندسية، ليست بديلاً عن قياس الدفع الفعلي واختبار الطيران الآمن." data-en="Drone Propulsion Lab — Programmer Mortada / المبرمج مرتضى · An engineering planning tool, not a substitute for real thrust measurement and safe flight testing.">مختبر دفع المسيّرات — المبرمج مرتضى / Programmer Mortada · أداة تخطيط هندسية، ليست بديلاً عن قياس الدفع الفعلي واختبار الطيران الآمن.</span>
+</footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-haspopup="dialog" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div class="sabHead"><div><b>صابونة AI</b><small data-ar="مساعدك داخل مختبر الدفع" data-en="Your assistant inside the Propulsion Lab">مساعدك داخل مختبر الدفع</small></div>
+  <button class="btn" id="sabClose" aria-label="Close / إغلاق" style="padding:7px 13px">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div class="sabQuick" id="sabQuick"></div>
+  <div class="sabIn"><input id="sabInput" autocomplete="off" aria-label="Ask Sabouna / اسأل صابونة"><button class="btn primary" id="sabSend" data-ar="إرسال" data-en="Send">إرسال</button></div>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let lang=store.get("dpl-lang")==="en"?"en":"ar";
+const T={
+ ar:{gauge:"خانق التحويم",kpi:{twr:["نسبة الدفع للوزن","×","الأعلى = تسارع ومناورة أقوى"],hover:["خانق التحويم","%","المثالي 35–60% للكاميرا"],time:["زمن تحويم","دقيقة","حتى حد الاستخدام الآمن"],mixed:["طيران مختلط تقديري","دقيقة","حسب عامل الطيران"],power:["قدرة التحويم","W","تيار التحويم"],eff:["كفاءة التحويم","g/W","غرام دفع لكل واط"],maxT:["أقصى دفع كلي","kg","عند أقصى دورات"],score:["درجة الإعداد","/100","قاعدة شفافة بالدليل"]},
+  warn:{cantHover:v=>`⛔ الدفع الأقصى لا يكفي للتحويم أصلاً (نسبة دفع/وزن ${v}). خفّف الوزن أو كبّر المراوح/المحركات.`,hoverHigh:v=>`🔴 خانق التحويم ${v}% — عالٍ جداً؛ لا هامش للرياح أو المناورة. الهدف أقل من 65%.`,hoverMid:v=>`🟡 خانق التحويم ${v}% — مقبول لكن الهامش ضيّق للرياح والحمولة الإضافية.`,hoverLow:v=>`🟡 خانق التحويم ${v}% — منخفض جداً؛ المحركات أكبر من الحاجة وقد تفقد الإحساس الدقيق بالتحكم.`,twrLow:v=>`🟡 نسبة الدفع/الوزن ${v} أقل من 2 — استجابة ضعيفة وخطرة عند الهبوط السريع.`,motorA:(a,b)=>`🔴 تيار المحرك عند أقصى دفع وبطارية ممتلئة ≈ ${a}A يتجاوز حد المحرك ${b}A — خطر احتراق.`,escA:(a,b)=>`🔴 تيار المحرك (بطارية ممتلئة) ≈ ${a}A يتجاوز قدرة ESC ‏${b}A.`,battA:(a,b)=>`🔴 تيار البطارية الأقصى (ممتلئة) ≈ ${a}A يتجاوز قدرتها المستمرة ${b}A (C×السعة) — انتفاخ/هبوط جهد.`,tip:v=>`🟡 سرعة طرف المروحة ماخ ${v} — ضوضاء عالية وكفاءة تنهار قرب ماخ 0.85+.`,clear:v=>`🔴 المراوح تتصادم: الخلوص بين أطراف المراوح المتجاورة ${v} مم (سالب = تداخل). كبّر الإطار أو صغّر المروحة.`,clearTight:v=>`🟡 خلوص المراوح ضيّق: ${v} مم فقط بين الأطراف المتجاورة.`,disk:v=>`🟡 حمل قرص عالٍ ${v} kg/m² — حساسية للرياح وهبوط أسرع عند فقدان الدفع.`,fm:v=>`🔴 كفاءة الشكل FM ‏${v}% غير واقعية فيزيائياً — قيم Ct/Cp اليدوية غير متناسقة؛ راجع قياس منصة الدفع.`,ok:"✅ الإعداد متوازن: تيارات الشحن الكامل ضمن الحدود وخلوص مراوح آمن. تحقق بقياس دفع فعلي قبل أول طيران."},
+  saved:"حُفظ الإعداد للمقارنة",copied:"نُسخ الملخص",cleared:"مُسحت الإعدادات المحفوظة",presetLoaded:"حُمّل المثال",noSaved:"لا إعدادات محفوظة بعد — احفظ إعدادك الحالي من تبويب الإعداد.",del:"حذف",
+  curve1:"الدفع الكلي (سماوي، kg) والقدرة الكهربائية (برتقالي، W) مقابل الخانق — النقطة المعلّمة هي تحويمك الفعلي.",curve2:"أثر الحمولة الإضافية: زمن التحويم (سماوي) وخانق التحويم (برتقالي) كلما أضفت وزناً فوق وزنك الحالي. فوق خانق 100% التحويم مستحيل فيسقط الزمن لصفر.",
+  detail:"المؤشر",value:"القيمة",setup:"الإعداد",ask:"اسأل صابونة…"},
+ en:{gauge:"Hover throttle",kpi:{twr:["Thrust-to-weight","×","Higher = stronger climb & agility"],hover:["Hover throttle","%","Ideal 35–60% for camera rigs"],time:["Hover time","min","To your usable-capacity limit"],mixed:["Est. mixed flight","min","By your flight factor"],power:["Hover power","W","Hover current"],eff:["Hover efficiency","g/W","Grams of thrust per watt"],maxT:["Max total thrust","kg","At max RPM"],score:["Setup score","/100","Transparent rubric in guide"]},
+  warn:{cantHover:v=>`⛔ Max thrust cannot even hover (TWR ${v}). Reduce weight or use bigger props/motors.`,hoverHigh:v=>`🔴 Hover throttle ${v}% — far too high; no margin for wind or manoeuvres. Aim below 65%.`,hoverMid:v=>`🟡 Hover throttle ${v}% — flyable, but margin for wind/payload is tight.`,hoverLow:v=>`🟡 Hover throttle ${v}% — very low; motors are oversized and fine control may suffer.`,twrLow:v=>`🟡 Thrust-to-weight ${v} is below 2 — sluggish response, risky in fast descents.`,motorA:(a,b)=>`🔴 Per-motor current at max thrust, full battery ≈ ${a}A exceeds the motor limit ${b}A — burnout risk.`,escA:(a,b)=>`🔴 Per-motor current (full battery) ≈ ${a}A exceeds ESC rating ${b}A.`,battA:(a,b)=>`🔴 Max battery current (full) ≈ ${a}A exceeds its continuous rating ${b}A (C×capacity) — sag/swelling risk.`,tip:v=>`🟡 Prop tip speed Mach ${v} — loud, and efficiency collapses near Mach 0.85+.`,clear:v=>`🔴 Props collide: adjacent tip clearance ${v} mm (negative = overlap). Bigger frame or smaller props.`,clearTight:v=>`🟡 Tight prop clearance: only ${v} mm between adjacent tips.`,disk:v=>`🟡 High disk loading ${v} kg/m² — wind-sensitive, descends fast if thrust is lost.`,fm:v=>`🔴 Figure of merit FM ${v}% is physically unrealistic — manual Ct/Cp values are inconsistent; recheck your thrust-stand measurement.`,ok:"✅ Balanced setup: full-charge currents within limits and safe prop clearance. Verify on a thrust stand before first flight."},
+  saved:"Setup saved for comparison",copied:"Summary copied",cleared:"Saved setups cleared",presetLoaded:"Preset loaded",noSaved:"No saved setups yet — save your current setup from the Setup tab.",del:"Delete",
+  curve1:"Total thrust (cyan, kg) and electrical power (orange, W) vs throttle — the marked point is your actual hover.",curve2:"Added-payload effect: hover time (cyan) and hover throttle (orange) as you add weight above your current AUW. Above 100% throttle hovering is impossible, so time drops to zero.",
+  detail:"Metric",value:"Value",setup:"Setup",ask:"Ask Sabouna…"}
+};
+const FIELDS=[
+ ["g1","الطائرة","Aircraft"],
+ ["preset","مثال جاهز (نقطة بداية قابلة للتعديل)","Preset (editable starting point)","select"],
+ ["auw","الوزن الكلي عند الإقلاع AUW (غرام)","All-up weight AUW (g)","number",50,200000,10,"شامل البطارية والحمولة","Including battery & payload"],
+ ["motors","عدد المحركات","Motor count","number",1,16,1],
+ ["diag","قطر الإطار بين المحركات المتقابلة (مم)","Frame diagonal, opposite motors (mm)","number",50,3000,5,"لفحص تصادم المراوح","For prop-collision check"],
+ ["g2","المحرك والمروحة","Motor & propeller"],
+ ["kv","KV المحرك (دورة/دقيقة لكل فولت)","Motor KV (rpm/V)","number",50,12000,10],
+ ["motorMaxA","أقصى تيار للمحرك (A)","Motor max current (A)","number",1,400,1,"من ورقة بيانات المحرك","From the motor datasheet"],
+ ["propD","قطر المروحة (إنش)","Propeller diameter (in)","number",1,40,.1],
+ ["propPitch","خطوة المروحة Pitch (إنش)","Propeller pitch (in)","number",.5,20,.1],
+ ["blades","عدد الشفرات","Blade count","number",2,6,1],
+ ["propType","نوع المروحة","Propeller type","select"],
+ ["escA","قدرة ESC لكل محرك (A)","ESC rating per motor (A)","number",5,400,1],
+ ["g3","البطارية","Battery"],
+ ["chem","كيمياء البطارية","Battery chemistry","select"],
+ ["cells","عدد الخلايا S","Cell count (S)","number",1,14,1],
+ ["capacity","السعة (mAh)","Capacity (mAh)","number",100,60000,50],
+ ["cRating","معدل التفريغ C","Discharge rate (C)","number",1,150,1],
+ ["usable","نسبة الاستخدام الآمنة %","Usable capacity %","number",30,100,1,"80% قاعدة شائعة لعمر البطارية","80% is the common longevity rule"],
+ ["g4","البيئة والافتراضات","Environment & assumptions"],
+ ["altitude","ارتفاع موقع الطيران (م)","Flight altitude (m)","number",-400,6000,10],
+ ["temp","حرارة الجو (°C)","Air temperature (°C)","number",-30,60,1],
+ ["motorEff","كفاءة المحرك+ESC %","Motor+ESC efficiency %","number",40,98,1],
+ ["loadFactor","عامل دورات الحمل % (من KV×V)","Loaded-RPM factor % (of KV×V)","number",50,98,1,"المروحة تُبطئ المحرك عن سرعة اللاحمل","The prop slows the motor below no-load speed"],
+ ["avionics","استهلاك الإلكترونيات (W)","Avionics draw (W)","number",0,200,1],
+ ["avgFactor","عامل قدرة الطيران المختلط (× التحويم)","Mixed-flight power factor (× hover)","number",1,3,.05,"1.3 هادئ، 1.8+ رياضي","1.3 gentle, 1.8+ aggressive"],
+ ["ctOv","Ct يدوي (0 = تلقائي)","Manual Ct (0 = auto)","number",0,.3,.001,"من قياس دفع فعلي إن توفر","From a real thrust stand if you have it"],
+ ["cpOv","Cp يدوي (0 = تلقائي)","Manual Cp (0 = auto)","number",0,.3,.001]
+];
+const PRESETS={
+ freestyle:{ar:"FPV حر 5 إنش 6S",en:"5\" freestyle FPV 6S",v:{auw:680,motors:4,diag:220,kv:1950,motorMaxA:45,propD:5,propPitch:4.3,blades:3,propType:"race",escA:50,chem:"lipo",cells:6,capacity:1400,cRating:120,usable:80}},
+ longrange:{ar:"مدى طويل 7 إنش 6S ليثيوم-أيون",en:"7\" long-range 6S Li-Ion",v:{auw:1150,motors:4,diag:320,kv:1300,motorMaxA:40,propD:7,propPitch:4,blades:2,propType:"std",escA:40,chem:"liion",cells:6,capacity:4500,cRating:30,usable:85}},
+ camera:{ar:"كاميرا 10 إنش 4S",en:"10\" camera quad 4S",v:{auw:1450,motors:4,diag:450,kv:920,motorMaxA:35,propD:10,propPitch:4.7,blades:2,propType:"sf",escA:40,chem:"lipo",cells:4,capacity:5200,cRating:35,usable:80}},
+ cinewhoop:{ar:"Cinewhoop ‏3 إنش 4S",en:"3\" cinewhoop 4S",v:{auw:520,motors:4,diag:160,kv:3800,motorMaxA:30,propD:3,propPitch:3,blades:5,propType:"race",escA:35,chem:"lipo",cells:4,capacity:850,cRating:75,usable:80}},
+ survey:{ar:"مسح/خرائط 15 إنش 6S",en:"15\" survey quad 6S",v:{auw:4200,motors:4,diag:650,kv:500,motorMaxA:55,propD:15,propPitch:5.5,blades:2,propType:"std",escA:60,chem:"lipo",cells:6,capacity:10000,cRating:25,usable:80}},
+ agri:{ar:"زراعي سداسي 28 إنش 12S",en:"28\" agricultural hex 12S",v:{auw:24000,motors:6,diag:1500,kv:120,motorMaxA:60,propD:28,propPitch:9,blades:2,propType:"std",escA:80,chem:"lipo",cells:12,capacity:16000,cRating:25,usable:80}}
+};
+const CHEM={lipo:{v:3.7,full:4.2,ar:"ليبو LiPo",en:"LiPo"},liion:{v:3.6,full:4.2,ar:"ليثيوم-أيون Li-Ion",en:"Li-Ion"},lihv:{v:3.8,full:4.35,ar:"LiHV عالي الجهد",en:"LiHV"}};
+const PTYPE={std:{f:1,ar:"قياسية",en:"Standard"},sf:{f:1.25,ar:"Slow-Fly عريضة",en:"Slow-fly wide"},race:{f:.92,ar:"سباق ضيقة",en:"Racing narrow"}};
+const DEF={auw:680,motors:4,diag:220,kv:1950,motorMaxA:45,propD:5,propPitch:4.3,blades:3,propType:"race",escA:50,chem:"lipo",cells:6,capacity:1400,cRating:120,usable:80,altitude:50,temp:30,motorEff:82,loadFactor:85,avionics:8,avgFactor:1.35,ctOv:0,cpOv:0};
+function sanitize(raw){
+ const s={...DEF}; if(!raw||typeof raw!=="object")return s;
+ FIELDS.forEach(f=>{if(f.length<=3)return;const k=f[0];
+  if(k==="chem"&&CHEM[raw[k]])s[k]=raw[k];
+  else if(k==="propType"&&PTYPE[raw[k]])s[k]=raw[k];
+  else if(f[3]==="number"&&isFinite(raw[k]))s[k]=clamp(+raw[k],f[4],f[5]);});
+ ["motors","cells","blades"].forEach(k=>s[k]=Math.round(s[k]));
+ return s;
+}
+let S=sanitize((()=>{try{return JSON.parse(store.get("dpl-state")||"null")}catch(e){return null}})());
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const fmt=(x,d=1)=>isFinite(x)?Number(x).toLocaleString(lang==="ar"?"ar-IQ-u-nu-latn":"en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+
+function calc(s){
+ const g=9.80665, D=s.propD*0.0254, pitch=s.propPitch*0.0254;
+ const p=101325*Math.pow(Math.max(.2,1-2.25577e-5*s.altitude),5.25588);
+ const rho=p/(287.05*(s.temp+273.15));
+ const bladeF={2:1,3:1.18,4:1.32,5:1.42,6:1.5}[clamp(Math.round(s.blades),2,6)]||1;
+ let ct=s.ctOv>=0.001?s.ctOv:clamp((0.045+0.085*(s.propPitch/s.propD))*bladeF*(PTYPE[s.propType]?.f||1),.04,.18);
+ let cp=s.cpOv>=0.001?s.cpOv:clamp(Math.max(ct*(s.propPitch/s.propD)*0.55,Math.pow(ct,1.5)/(0.85*Math.sqrt(Math.PI/2))),.008,.15);
+ const chem=CHEM[s.chem]||CHEM.lipo, vNom=s.cells*chem.v, vFull=s.cells*chem.full;
+ const rpmMax=s.kv*vNom*(s.loadFactor/100), nMax=rpmMax/60;
+ const thrustAt=n=>ct*rho*n*n*Math.pow(D,4);              // N per motor
+ const mechAt=n=>cp*rho*Math.pow(n,3)*Math.pow(D,5);      // W per motor
+ const eff=clamp(s.motorEff,10,99)/100;
+ const elecAt=n=>mechAt(n)/eff;                            // W per motor
+ const maxThrustN=thrustAt(nMax)*s.motors, weightN=s.auw/1000*g;
+ const twr=maxThrustN/weightN;
+ const nHover=Math.sqrt((weightN/s.motors)/(ct*rho*Math.pow(D,4)));
+ const rpmHover=nHover*60, hoverThr=rpmHover/rpmMax*100;
+ const hoverMech=mechAt(nHover)*s.motors;
+ const hoverElec=elecAt(nHover)*s.motors+s.avionics;
+ const hoverA=hoverElec/vNom;
+ const usableAh=s.capacity/1000*(s.usable/100);
+ const hoverMin=hoverA>0?usableAh/hoverA*60:0;
+ const mixedMin=hoverMin/Math.max(1,s.avgFactor);
+ const maxElec=elecAt(nMax)*s.motors+s.avionics, maxA=maxElec/vNom, maxAPerMotor=elecAt(nMax)/vNom;
+ const nFull=s.kv*vFull*(s.loadFactor/100)/60;
+ const maxAPerMotorFull=elecAt(nFull)/vFull, maxAFull=(elecAt(nFull)*s.motors+s.avionics)/vFull;
+ const machFull=Math.PI*D*nFull/(331.3+0.606*s.temp);
+ const maxThrustFullKg=thrustAt(nFull)*s.motors/g;
+ const battMaxA=s.capacity/1000*s.cRating;
+ const tipMax=Math.PI*D*nMax, tipHover=Math.PI*D*nHover, mach=tipMax/(331.3+0.606*s.temp);
+ const area=Math.PI*D*D/4, disk=(s.auw/1000)/(area*s.motors);
+ const vi=Math.sqrt(weightN/(2*rho*area*s.motors));
+ const idealP=weightN*vi, fm=hoverMech>0?idealP/hoverMech:0;
+ const effGW=s.auw/hoverElec;
+ const pitchSpeed=pitch*nMax*3.6; // km/h theoretical
+ const clearance=s.motors<2?Infinity:s.diag*Math.sin(Math.PI/s.motors)-s.propD*25.4;
+ const maxAuw65=thrustAt(nMax*.65)*s.motors/g*1000;
+ const maxAuwTwr2=maxThrustN/2/g*1000;
+ const energyWh=vNom*s.capacity/1000;
+ // score rubric (transparent): TWR 30, hover band 30, efficiency 20, current headroom 20
+ let sc=0; sc+=clamp(twr/4,0,1)*30;
+ sc+=hoverThr>=35&&hoverThr<=62?30:hoverThr<35?clamp(hoverThr/35,0,1)*30:clamp(1-(hoverThr-62)/38,0,1)*30;
+ sc+=clamp(effGW/12,0,1)*20;
+ const head=Math.min(s.motorMaxA,s.escA)/Math.max(.01,maxAPerMotorFull);
+ sc+=clamp(head/1.4,0,1)*20;
+ if(twr<1)sc=Math.min(sc,15);
+ if(clearance<0||maxAFull>s.capacity/1000*s.cRating)sc=Math.min(sc,55);
+ return {rho,ct,cp,vNom,vFull,maxAPerMotorFull,maxAFull,machFull,maxThrustFullKg,rpmMax,rpmHover,hoverThr,twr,maxThrustKg:maxThrustN/g,hoverMech,hoverElec,hoverA,hoverMin,mixedMin,
+  maxElec,maxA,maxAPerMotor,battMaxA,tipMax,tipHover,mach,disk,vi,fm,effGW,pitchSpeed,clearance,maxAuw65,maxAuwTwr2,energyWh,score:Math.round(clamp(sc,0,100)),thrustAt,elecAt,nMax,nHover};
+}
+window.PropLab={calc,PRESETS,DEF};
+let R=calc(S);
+function warnings(s,r){
+ const w=T[lang].warn,out=[];
+ if(r.twr<1)out.push(["bad",w.cantHover(fmt(r.twr,2))]);
+ else{
+  if(r.hoverThr>70)out.push(["bad",w.hoverHigh(fmt(r.hoverThr,0))]);
+  else if(r.hoverThr>62)out.push(["mid",w.hoverMid(fmt(r.hoverThr,0))]);
+  else if(r.hoverThr<28)out.push(["mid",w.hoverLow(fmt(r.hoverThr,0))]);
+  if(r.twr<2)out.push(["mid",w.twrLow(fmt(r.twr,2))]);
+ }
+ if(r.maxAPerMotorFull>s.motorMaxA)out.push(["bad",w.motorA(fmt(r.maxAPerMotorFull,1),s.motorMaxA)]);
+ if(r.maxAPerMotorFull>s.escA)out.push(["bad",w.escA(fmt(r.maxAPerMotorFull,1),s.escA)]);
+ if(r.maxAFull>r.battMaxA)out.push(["bad",w.battA(fmt(r.maxAFull,1),fmt(r.battMaxA,0))]);
+ if(r.machFull>0.75)out.push([r.machFull>0.85?"bad":"mid",w.tip(fmt(r.machFull,2))]);
+ if(r.clearance<=0)out.push(["bad",w.clear(fmt(r.clearance,0))]);
+ else if(r.clearance<12)out.push(["mid",w.clearTight(fmt(r.clearance,0))]);
+ if(r.disk>28)out.push(["mid",w.disk(fmt(r.disk,1))]);
+ if(r.fm>0.92)out.push(["bad",w.fm(fmt(r.fm*100,0))]);
+ if(!out.length)out.push(["ok",w.ok]);
+ return out;
+}
+const ICONS={twr:'<path d="M12 3v13M6 10l6-7 6 7M5 21h14"/>',hover:'<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/>',time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',mixed:'<path d="M3 17c4-1 5-8 9-8s5 6 9 5"/><circle cx="19" cy="6" r="2"/>',power:'<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',eff:'<path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/>',maxT:'<path d="M12 21V8M6 13l6-6 6 6M5 3h14"/>',score:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>'};
+function renderKpis(){
+ const k=T[lang].kpi;
+ const items=[
+  ["twr",fmt(R.twr,2),k.twr], ["hover",fmt(R.hoverThr,0),k.hover],
+  ["time",fmt(R.hoverMin,1),k.time], ["mixed",fmt(R.mixedMin,1),k.mixed],
+  ["power",fmt(R.hoverElec,0),k.power,fmt(R.hoverA,1)+" A"],
+  ["eff",fmt(R.effGW,1),k.eff], ["maxT",fmt(R.maxThrustKg,2),k.maxT],
+  ["score",R.score,k.score]];
+ $("#kpis").innerHTML=items.map(([id,v,meta,extra])=>`<div class="kpi"><div class="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>${meta[0]}</div><div class="val">${v} <span class="unit">${meta[1]}</span></div><div class="note">${extra?extra+" · ":""}${meta[2]}</div></div>`).join("");
+ const pct=clamp(R.hoverThr,0,100);
+ $("#gaugeVal").textContent=fmt(R.hoverThr,0)+"%";
+ $("#gaugeLab").textContent=T[lang].gauge;
+ $("#needle").style.transform=`rotate(${-115+pct*2.3}deg)`;
+ $("#gaugeArc").style.strokeDashoffset=329.2-(329.2*pct/100);
+ document.documentElement.style.setProperty("--spinDur",clamp(9000/Math.max(200,R.rpmHover),.12,1.6)+"s");
+ const wIcon={ok:'<path d="M20 6L9 17l-5-5"/>',mid:'<path d="M12 3L2 21h20zM12 10v5M12 18.5v.5"/>',bad:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'};
+ $("#warns").innerHTML=warnings(S,R).map(([c,m])=>`<div class="warn ${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${wIcon[c]}</svg><span>${m}</span></div>`).join("");
+}
+function detailRows(s,r){
+ const ar=lang==="ar";
+ const rows=ar?[
+  ["جهد البطارية الاسمي / الكامل",`${fmt(r.vNom,1)}V / ${fmt(r.vFull,1)}V`],["طاقة البطارية",fmt(r.energyWh,1)+" Wh"],
+  ["كثافة الهواء عند موقعك",fmt(r.rho,3)+" kg/m³"],["معاملا المروحة Ct / Cp",fmt(r.ct,3)+" / "+fmt(r.cp,3)+(s.ctOv>=0.001||s.cpOv>=0.001?" (يدوي/مقاس)":" (تقدير تلقائي)")],
+  ["دورات التحويم",fmt(r.rpmHover,0)+" rpm"],["أقصى دورات محمّلة",fmt(r.rpmMax,0)+" rpm"],
+  ["دفع كل محرك عند الأقصى",fmt(r.maxThrustKg/s.motors,2)+" kg"],["قدرة ميكانيكية عند التحويم",fmt(r.hoverMech,0)+" W"],
+  ["قدرة نظرية مثالية (زخم) / كفاءة الشكل FM",fmt(r.hoverMech*r.fm,0)+" W / "+fmt(r.fm*100,0)+"%"],
+  ["سرعة الهواء المستحثة",fmt(r.vi,1)+" m/s"],["حمل القرص",fmt(r.disk,1)+" kg/m²"],
+  ["سرعة طرف المروحة (تحويم/أقصى)",fmt(r.tipHover,0)+" / "+fmt(r.tipMax,0)+" m/s · Mach "+fmt(r.mach,2)],
+  ["سرعة خطوة نظرية قصوى",fmt(r.pitchSpeed,0)+" km/h"],["تيار أقصى لكل محرك / كلي (بطارية ممتلئة)",fmt(r.maxAPerMotorFull,1)+"A / "+fmt(r.maxAFull,1)+"A"],
+  ["قدرة البطارية المستمرة",fmt(r.battMaxA,0)+" A"],["خلوص أطراف المراوح",isFinite(r.clearance)?fmt(r.clearance,0)+" mm":"— (محرك واحد)"],
+  ["أقصى وزن عند خانق تحويم 65%",fmt(r.maxAuw65,0)+" g"],["أقصى وزن عند دفع/وزن = 2",fmt(r.maxAuwTwr2,0)+" g"],
+  ["حمولة إضافية ممكنة حتى 65%",fmt(Math.max(0,r.maxAuw65-s.auw),0)+" g"]
+ ]:[
+  ["Battery voltage nominal / full",`${fmt(r.vNom,1)}V / ${fmt(r.vFull,1)}V`],["Battery energy",fmt(r.energyWh,1)+" Wh"],
+  ["Air density at your site",fmt(r.rho,3)+" kg/m³"],["Prop coefficients Ct / Cp",fmt(r.ct,3)+" / "+fmt(r.cp,3)+(s.ctOv>=0.001||s.cpOv>=0.001?" (manual/measured)":" (auto estimate)")],
+  ["Hover RPM",fmt(r.rpmHover,0)+" rpm"],["Max loaded RPM",fmt(r.rpmMax,0)+" rpm"],
+  ["Max thrust per motor",fmt(r.maxThrustKg/s.motors,2)+" kg"],["Hover mechanical power",fmt(r.hoverMech,0)+" W"],
+  ["Ideal momentum power / figure of merit",fmt(r.hoverMech*r.fm,0)+" W / "+fmt(r.fm*100,0)+"%"],
+  ["Induced velocity",fmt(r.vi,1)+" m/s"],["Disk loading",fmt(r.disk,1)+" kg/m²"],
+  ["Tip speed (hover/max)",fmt(r.tipHover,0)+" / "+fmt(r.tipMax,0)+" m/s · Mach "+fmt(r.mach,2)],
+  ["Theoretical max pitch speed",fmt(r.pitchSpeed,0)+" km/h"],["Max current per motor / total (full battery)",fmt(r.maxAPerMotorFull,1)+"A / "+fmt(r.maxAFull,1)+"A"],
+  ["Battery continuous rating",fmt(r.battMaxA,0)+" A"],["Prop tip clearance",isFinite(r.clearance)?fmt(r.clearance,0)+" mm":"— (single motor)"],
+  ["Max AUW at 65% hover throttle",fmt(r.maxAuw65,0)+" g"],["Max AUW at TWR = 2",fmt(r.maxAuwTwr2,0)+" g"],
+  ["Extra payload possible to 65%",fmt(Math.max(0,r.maxAuw65-s.auw),0)+" g"]];
+ return rows;
+}
+function renderDetail(){
+ $("#detail").innerHTML=`<tr><th>${T[lang].detail}</th><th>${T[lang].value}</th></tr>`+
+  detailRows(S,R).map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join("");
+}
+function logEv(msg){
+ const el=$("#log"),time=new Date().toLocaleTimeString(lang==="ar"?"ar-IQ-u-nu-latn":"en-GB");
+ el.innerHTML=`<div><b>${time}</b> — ${msg}</div>`+el.innerHTML;
+}
+</script>
+<script>
+function buildForm(){
+ const ar=lang==="ar";
+ $("#form").innerHTML=FIELDS.map(f=>{
+  if(f.length===3)return `<div class="groupT">${ar?f[1]:f[2]}</div>`;
+  const[key,la,le,type,min,max,step,ha,he]=f;
+  let ctrl;
+  if(key==="preset")ctrl=`<select id="in-preset"><option value="">${ar?"— اختر مثالاً —":"— choose a preset —"}</option>${Object.entries(PRESETS).map(([k,p])=>`<option value="${k}" ${Object.entries(p.v).every(([kk,vv])=>S[kk]===vv)?"selected":""}>${ar?p.ar:p.en}</option>`).join("")}</select>`;
+  else if(key==="chem")ctrl=`<select id="in-chem">${Object.entries(CHEM).map(([k,c])=>`<option value="${k}" ${S.chem===k?"selected":""}>${ar?c.ar:c.en} (${c.v}V)</option>`).join("")}</select>`;
+  else if(key==="propType")ctrl=`<select id="in-propType">${Object.entries(PTYPE).map(([k,c])=>`<option value="${k}" ${S.propType===k?"selected":""}>${ar?c.ar:c.en}</option>`).join("")}</select>`;
+  else ctrl=`<input id="in-${key}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${S[key]}">`;
+  return `<div class="field"><label for="in-${key}">${ar?la:le}</label>${ctrl}${ha?`<small>${ar?ha:he}</small>`:""}</div>`;
+ }).join("");
+ $("#in-preset").addEventListener("change",e=>{
+  const p=PRESETS[e.target.value]; if(!p)return;
+  Object.assign(S,p.v); syncInputs(); update();
+  logEv(`${T[lang].presetLoaded}: ${lang==="ar"?p.ar:p.en}`);
+ });
+ FIELDS.forEach(f=>{
+  if(f.length===3||f[0]==="preset")return;
+  const el=$("#in-"+f[0]); if(!el)return;
+  el.addEventListener("input",()=>{
+   if(f[3]==="select")S[f[0]]=el.value;
+   else{const v=parseFloat(el.value); if(isFinite(v)){S[f[0]]=clamp(v,f[4],f[5]);if(["motors","cells","blades"].includes(f[0]))S[f[0]]=Math.round(S[f[0]]);}}
+   update(false);
+  });
+  el.addEventListener("change",()=>{syncInputs();update();});
+ });
+}
+function syncInputs(){FIELDS.forEach(f=>{if(f.length>3&&f[0]!=="preset"){const el=$("#in-"+f[0]);if(el)el.value=S[f[0]]}})}
+function update(save=true){
+ R=calc(S);
+ if(save)store.set("dpl-state",JSON.stringify(S));
+ renderKpis(); renderDetail(); drawCharts(); renderCompare();
+}
+$$(".tab").forEach(t=>t.addEventListener("click",()=>{
+ $$(".tab").forEach(x=>{x.classList.toggle("on",x===t);x.setAttribute("aria-selected",x===t)});
+ $$(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+t.dataset.tab));
+ if(t.dataset.tab==="curves")drawCharts();
+}));
+/* ---------- charts ---------- */
+function setupCanvas(cv){
+ const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+ cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext("2d");c.scale(dpr,dpr);return[c,w,h];
+}
+function lineChart(cv,series,xLab,markerX){
+ if(!cv.clientWidth)return;
+ const[c,w,h]=setupCanvas(cv),pad={l:52,r:52,t:16,b:36},iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
+ const allX=series[0].pts.map(p=>p[0]),x0=Math.min(...allX),x1=Math.max(...allX);
+ c.clearRect(0,0,w,h);c.font="11px system-ui";c.fillStyle="#9fc3d4";
+ for(let i=0;i<=4;i++){const y=pad.t+ih*i/4;c.strokeStyle="rgba(255,255,255,.1)";c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();}
+ series.forEach((s,si)=>{
+  const ys=s.pts.map(p=>p[1]),y1=Math.max(...ys)*1.12||1;
+  c.strokeStyle=s.color;c.lineWidth=2.6;c.beginPath();
+  s.pts.forEach((p,i)=>{const x=pad.l+iw*(p[0]-x0)/(x1-x0||1),y=pad.t+ih-(p[1]/y1)*ih;i?c.lineTo(x,y):c.moveTo(x,y)});
+  c.stroke();
+  c.fillStyle=s.color;c.textAlign=si===0?"right":"left";
+  c.fillText(fmt(y1/1.12,s.dec??0),si===0?pad.l-6:w-pad.r+6,pad.t+10);
+  c.fillText(s.label,si===0?pad.l-6:w-pad.r+6,pad.t+26);
+ });
+ if(markerX!=null){
+  const mx=clamp(markerX,x0,x1),x=pad.l+iw*(mx-x0)/(x1-x0||1);
+  c.strokeStyle="#fb923c";c.setLineDash([5,4]);c.beginPath();c.moveTo(x,pad.t);c.lineTo(x,pad.t+ih);c.stroke();c.setLineDash([]);
+  c.fillStyle="#fb923c";c.textAlign="center";c.fillText("● "+fmt(markerX,0)+(markerX>x1?" ⚠":""),clamp(x,pad.l+24,w-pad.r-24),pad.t+ih+16);
+ }
+ c.fillStyle="#9fc3d4";c.textAlign="left";c.fillText(fmt(x0,0),pad.l,h-8);
+ c.textAlign="right";c.fillText(fmt(x1,0)+" "+xLab,w-pad.r,h-8);
+}
+function drawCharts(){
+ const ar=lang==="ar";
+ $("#curveHint1").textContent=T[lang].curve1; $("#curveHint2").textContent=T[lang].curve2;
+ const thr=[],pow=[];
+ for(let t=5;t<=100;t+=2.5){const n=R.nMax*t/100;
+  thr.push([t,R.thrustAt(n)*S.motors/9.80665]);
+  pow.push([t,R.elecAt(n)*S.motors+S.avionics]);}
+ lineChart($("#chartThrottle"),[
+  {pts:thr,color:"#22d3ee",label:"kg",dec:1},
+  {pts:pow,color:"#fb923c",label:"W",dec:0}],"%",R.hoverThr);
+ const step=Math.max(50,Math.round(S.auw*0.08/10)*10),tm=[],ht=[];
+ for(let add=0;add<=step*10;add+=step){const r=calc({...S,auw:S.auw+add});
+  tm.push([add,r.hoverThr>100?0:r.hoverMin]);ht.push([add,Math.min(r.hoverThr,110)]);}
+ lineChart($("#chartPayload"),[
+  {pts:tm,color:"#22d3ee",label:ar?"دقيقة":"min",dec:1},
+  {pts:ht,color:"#fb923c",label:"%",dec:0}],"g",0);
+}
+window.addEventListener("resize",()=>drawCharts());
+/* ---------- compare / export ---------- */
+let saved=[];try{const raw=JSON.parse(store.get("dpl-saved")||"[]");
+ if(Array.isArray(raw))saved=raw.filter(x=>x&&typeof x==="object").map(x=>{const s=sanitize(x.s);
+  return{name:`${s.propD}" ${s.kv}KV ${s.cells}S · ${Math.round(s.auw)}g`,s}});}catch(e){}
+function renderCompare(){
+ const ar=lang==="ar",el=$("#compareTable");
+ if(!saved.length){el.innerHTML=`<tr><td class="hint">${T[lang].noSaved}</td></tr>`;return;}
+ const head=ar?["الإعداد","دفع/وزن","خانق تحويم","تحويم د","مختلط د","كفاءة g/W","أقصى دفع kg","الدرجة",""]:["Setup","TWR","Hover %","Hover min","Mixed min","g/W","Max thrust kg","Score",""];
+ el.innerHTML=`<tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>`+saved.map((sv,i)=>{
+  const r=calc(sv.s);
+  const pill=r.score>=75?"ok":r.score>=50?"mid":"bad";
+  return `<tr><td><b>${String(sv.name).replace(/[<>&"]/g,"")}</b><br><small style="color:var(--mut)">${sv.s.propD}"×${sv.s.propPitch} · ${sv.s.kv}KV · ${sv.s.cells}S ${sv.s.capacity}mAh · ${fmt(sv.s.auw,0)}g</small></td>
+  <td>${fmt(r.twr,2)}</td><td>${fmt(r.hoverThr,0)}%</td><td>${fmt(r.hoverMin,1)}</td><td>${fmt(r.mixedMin,1)}</td>
+  <td>${fmt(r.effGW,1)}</td><td>${fmt(r.maxThrustKg,2)}</td><td><span class="pill ${pill}">${r.score}</span></td>
+  <td><button class="btn" style="padding:6px 12px" data-del="${i}">${T[lang].del}</button></td></tr>`}).join("");
+ el.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+  saved.splice(+b.dataset.del,1);store.set("dpl-saved",JSON.stringify(saved));renderCompare();
+ }));
+}
+$("#saveSetup").addEventListener("click",()=>{
+ const name=`${S.propD}" ${S.kv}KV ${S.cells}S · ${fmt(S.auw,0)}g`;
+ saved.push({name,s:{...S}});store.set("dpl-saved",JSON.stringify(saved));
+ renderCompare();logEv(`${T[lang].saved}: ${name}`);
+});
+$("#clearSaved").addEventListener("click",()=>{saved=[];store.del("dpl-saved");renderCompare();logEv(T[lang].cleared)});
+function download(name,content,type){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));
+ a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$("#expJson").addEventListener("click",()=>{
+ const{thrustAt,elecAt,...clean}=R;
+ download("drone-propulsion-report.json",JSON.stringify({by:"Programmer Mortada / المبرمج مرتضى",generatedAt:new Date().toISOString(),note:"Engineering estimate — verify on a real thrust stand before flying. Ct/Cp auto-estimated unless ctOv/cpOv set.",setup:S,results:clean,warnings:warnings(S,R).map(w=>({severity:w[0],message:w[1]}))},null,2),"application/json");
+ logEv("JSON ↓");
+});
+$("#expCsv").addEventListener("click",()=>{
+ const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+ const k=T[lang].kpi;
+ const rows=[[T[lang].detail,T[lang].value],
+  [k.twr[0],fmt(R.twr,2)],[k.hover[0]+" %",fmt(R.hoverThr,1)],[k.time[0],fmt(R.hoverMin,1)],
+  [k.mixed[0],fmt(R.mixedMin,1)],[k.eff[0],fmt(R.effGW,1)],[k.score[0],R.score],
+  ...detailRows(S,R),...warnings(S,R).map(w=>["⚠",w[1]]),
+  ["المبرمج مرتضى / Programmer Mortada",lang==="ar"?"تقدير هندسي — تحقق بقياس دفع فعلي":"Engineering estimate — verify on a thrust stand"]];
+ download("drone-propulsion-report.csv","\uFEFF"+rows.map(r=>r.map(q).join(",")).join("\n"),"text/csv;charset=utf-8");
+ logEv("CSV ↓");
+});
+$("#copySum").addEventListener("click",async()=>{
+ const txt=lang==="ar"
+  ?`مختبر دفع المسيّرات — المبرمج مرتضى\nمروحة ${S.propD}×${S.propPitch} · ${S.kv}KV · ${S.cells}S ${S.capacity}mAh · وزن ${fmt(S.auw,0)}g\nدفع/وزن ${fmt(R.twr,2)} · خانق تحويم ${fmt(R.hoverThr,0)}% · تحويم ${fmt(R.hoverMin,1)} د · مختلط ${fmt(R.mixedMin,1)} د · كفاءة ${fmt(R.effGW,1)} g/W · درجة ${R.score}/100`
+  :`Drone Propulsion Lab — Programmer Mortada\nProp ${S.propD}x${S.propPitch} · ${S.kv}KV · ${S.cells}S ${S.capacity}mAh · AUW ${fmt(S.auw,0)}g\nTWR ${fmt(R.twr,2)} · hover ${fmt(R.hoverThr,0)}% · hover ${fmt(R.hoverMin,1)} min · mixed ${fmt(R.mixedMin,1)} min · ${fmt(R.effGW,1)} g/W · score ${R.score}/100`;
+ try{await navigator.clipboard.writeText(txt);logEv(T[lang].copied)}catch(e){logEv(txt)}
+});
+/* ---------- guide ---------- */
+function renderGuide(){
+ $("#guideBody").innerHTML=lang==="ar"?`
+ <p><b>المعادلات الحقيقية المستخدمة:</b> دفع المروحة T = Ct·ρ·n²·D⁴ وقدرتها الميكانيكية P = Cp·ρ·n³·D⁵ (n بالدورة/ثانية، D بالمتر). كثافة الهواء ρ تُحسب من ارتفاعك وحرارتك بمعادلة الضغط القياسية. Ct/Cp يُقدَّران من خطوة/قطر المروحة وعدد الشفرات ونوعها — أو أدخل قيماً مقاسة من منصة دفع فعلية في الحقول المتقدمة فتُستخدم كما هي.</p>
+ <p style="margin-top:10px"><b>خانق التحويم:</b> دورات التحويم ÷ أقصى دورات محمّلة. 35–60% منطقة صحية لمنصات الكاميرا، فوق 70% خطر (لا هامش رياح)، تحت 28% محركات مبالغ بحجمها.</p>
+ <p style="margin-top:10px"><b>زمن الطيران:</b> سعة قابلة للاستخدام (Ah) ÷ تيار التحويم. الطيران المختلط = التحويم ÷ عامل القدرة الذي تختاره. الرياح والمناورات والحرارة تخفض الزمن الفعلي — اترك دائماً احتياطي هبوط.</p>
+ <p style="margin-top:10px"><b>درجة الإعداد /100:</b> نسبة دفع/وزن 30 + منطقة خانق التحويم 30 + كفاءة g/W ‏20 + هامش تيار المحرك/ESC ‏20.</p>
+ <p style="margin-top:10px"><b>حدود صريحة:</b> فحوص التيار القصوى تُحسب عند جهد البطارية الممتلئة (الأسوأ)، بينما الدفع والخانق عند الجهد الاسمي. لا نفحص تصنيف جهد المحرك/ESC ولا حد دورات المروحة، ولا نحسب سحب هيكل الطائرة ولا تداخل المراوح ولا منحنى التفريغ الكامل ولا مرونة الشفرات. النتائج تقديرات هندسية للتخطيط والمقارنة — القرار النهائي بقياس دفع فعلي واختبار طيران تدريجي آمن بعيداً عن الناس.</p>`
+ :`<p><b>Real equations used:</b> propeller thrust T = Ct·ρ·n²·D⁴ and mechanical power P = Cp·ρ·n³·D⁵ (n in rev/s, D in metres). Air density ρ comes from your altitude and temperature via the standard pressure equation. Ct/Cp are estimated from pitch/diameter, blade count and prop type — or enter thrust-stand-measured values in the advanced fields and they are used as-is.</p>
+ <p style="margin-top:10px"><b>Hover throttle:</b> hover RPM ÷ max loaded RPM. 35–60% is healthy for camera platforms, above 70% is risky (no wind margin), below 28% means oversized motors.</p>
+ <p style="margin-top:10px"><b>Flight time:</b> usable capacity (Ah) ÷ hover current. Mixed flight = hover ÷ your chosen power factor. Wind, manoeuvres and heat cut real time — always keep a landing reserve.</p>
+ <p style="margin-top:10px"><b>Setup score /100:</b> thrust-to-weight 30 + hover-throttle band 30 + efficiency g/W 20 + motor/ESC current headroom 20.</p>
+ <p style="margin-top:10px"><b>Honest limits:</b> Max-current checks use full-charge voltage (worst case), while thrust/throttle use nominal voltage. Motor/ESC voltage ratings and prop RPM limits are not checked; airframe drag, prop interference, the full discharge curve and blade flex are not modelled. Results are engineering estimates for planning and comparison — final decisions need a real thrust stand and gradual safe flight testing away from people.</p>`;
+}
+/* ---------- language ---------- */
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $$("[data-ar]").forEach(el=>el.textContent=el.dataset[lang]);
+ $("#langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("#sabInput").placeholder=T[lang].ask;
+ buildForm();renderGuide();update(false);renderQuick();
+}
+$("#langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";store.set("dpl-lang",lang);applyLang()});
+</script>
+<script>
+/* ---------- Sabouna AI assistant ---------- */
+const sabPanel=$("#sabPanel"),sabMsgs=$("#sabMsgs");let sabHist=[],sabOpened=false;
+$("#sabBtn").addEventListener("click",()=>{
+ sabPanel.classList.toggle("open");
+ $("#sabBtn").setAttribute("aria-expanded",sabPanel.classList.contains("open"));
+ if(!sabOpened){sabOpened=true;sabSay(lang==="ar"
+  ?"أهلاً! أنا صابونة AI 🔴 أشرح لك مختبر الدفع وأجيب عن أرقام إعدادك الحالي. جرّب: «كم زمن الطيران؟» أو «هل الإعداد آمن؟»"
+  :"Hi! I'm Sabouna AI 🔴 I explain the Propulsion Lab and answer from your current setup numbers. Try: “How long is the flight time?” or “Is my setup safe?”");}
+ if(sabPanel.classList.contains("open"))$("#sabInput").focus();
+});
+function sabCloseFn(){sabPanel.classList.remove("open");$("#sabBtn").setAttribute("aria-expanded","false");$("#sabBtn").focus();}
+$("#sabClose").addEventListener("click",sabCloseFn);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sabPanel.classList.contains("open"))sabCloseFn();});
+document.addEventListener("pointermove",e=>{
+ const b=$("#sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+ const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy)||1;
+ $$("#sabBtn .pupil").forEach(p=>p.style.transform=`translate(${dx/d*3}px,${dy/d*3.4}px)`);
+});
+function sabSay(txt,me=false){
+ const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=txt;
+ sabMsgs.appendChild(d);sabMsgs.scrollTop=sabMsgs.scrollHeight;return d;
+}
+const QUICK={ar:["ما هذا المشروع؟","كم زمن الطيران؟","هل الإعداد آمن؟","اشرح خانق التحويم","كيف أزيد زمن الطيران؟"],
+ en:["What is this project?","How long is flight time?","Is my setup safe?","Explain hover throttle","How do I get more flight time?"]};
+function renderQuick(){
+ $("#sabQuick").innerHTML=QUICK[lang].map(q=>`<button>${q}</button>`).join("");
+ $$("#sabQuick button").forEach(b=>b.addEventListener("click",()=>sabAsk(b.textContent)));
+}
+function localAnswer(q){
+ const s=q.toLowerCase(),ar=lang==="ar",has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has("من صنع","من عمل","who made","who created","developer","مرتضى","mortada"))
+  return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى (Programmer Mortada)، وأنا صابونة AI مساعدك داخله."
+           :"I and this project were made by Programmer Mortada (المبرمج مرتضى); I'm Sabouna AI, your assistant inside it.";
+ if(has("اسمك","your name","من انت","من أنت","who are you"))
+  return ar?"أنا صابونة AI 🔴":"I'm Sabouna AI 🔴";
+ if(has("ما هذا","شنو هذا","what is this","المشروع","project")&&!has("زمن","time","آمن","safe"))
+  return ar?"هذا مختبر دفع المسيّرات من المبرمج مرتضى: تدخل المحرك (KV) والمروحة والبطارية والوزن، فيحسب الدفع وخانق التحويم وزمن الطيران والتيارات وفحوص السلامة بمعادلات مروحة حقيقية — مثل eCalc لكن بالعربي ومجاني."
+           :"This is the Drone Propulsion Lab by Programmer Mortada: enter motor KV, propeller, battery and weight, and it computes thrust, hover throttle, flight time, currents and safety checks with real propeller equations — like eCalc, in Arabic and free.";
+ if(has("أزيد","ازيد","أطول","more flight","increase","longer","كفاءة","efficiency"))
+  return ar?`كفاءتك الحالية ${fmt(R.effGW,1)} g/W. أكبر مكاسب زمن الطيران عادة: مراوح أكبر وأبطأ (KV أقل)، تخفيف الوزن، وبطارية أكبر — لكن راقب خانق التحويم وتيار المحرك. جرّب في تبويب المقارنة: احفظ إعدادك، غيّر المروحة/البطارية، واحفظ ثانية وقارن. حمولة إضافية ممكنة حتى خانق 65%: ${fmt(Math.max(0,R.maxAuw65-S.auw),0)} غرام.`
+           :`Your current efficiency is ${fmt(R.effGW,1)} g/W. Biggest flight-time wins are usually bigger, slower props (lower KV), less weight, and a bigger battery — while watching hover throttle and motor current. Use Compare: save this setup, change prop/battery, save again and compare. Extra payload possible to 65% throttle: ${fmt(Math.max(0,R.maxAuw65-S.auw),0)} g.`;
+ if(has("زمن","يطير","طيران","flight time","how long","endurance"))
+  return ar?`إعدادك الحالي: تحويم ${fmt(R.hoverMin,1)} دقيقة، وطيران مختلط تقديري ${fmt(R.mixedMin,1)} دقيقة (تيار تحويم ${fmt(R.hoverA,1)}A على ${fmt(R.vNom,1)}V، استخدام آمن ${S.usable}% من ${S.capacity}mAh). الرياح والمناورات تخفضه فعلياً — اترك احتياطي هبوط.`
+           :`Your current setup: ${fmt(R.hoverMin,1)} min hover, ~${fmt(R.mixedMin,1)} min mixed flight (hover current ${fmt(R.hoverA,1)}A at ${fmt(R.vNom,1)}V, using ${S.usable}% of ${S.capacity}mAh). Wind and manoeuvres cut it in reality — keep a landing reserve.`;
+ if(has("آمن","سلامة","خطر","safe","danger","warning","تحذير")){
+  const w=warnings(S,R).map(x=>x[1]).join("\n");
+  return (ar?`درجة إعدادك ${R.score}/100. فحوص السلامة الحالية:\n`:`Your setup score is ${R.score}/100. Current safety checks:\n`)+w;}
+ if(has("خانق","تحويم","hover throttle","throttle"))
+  return ar?`خانق التحويم = دورات التحويم ÷ أقصى دورات. إعدادك ${fmt(R.hoverThr,0)}% (${fmt(R.rpmHover,0)} من ${fmt(R.rpmMax,0)} دورة). المنطقة الصحية 35–60%؛ فوق 70% لا هامش للرياح، وتحت 28% المحركات أكبر من الحاجة.`
+           :`Hover throttle = hover RPM ÷ max RPM. Yours is ${fmt(R.hoverThr,0)}% (${fmt(R.rpmHover,0)} of ${fmt(R.rpmMax,0)} rpm). Healthy band is 35–60%; above 70% leaves no wind margin, below 28% means oversized motors.`;
+ if(has("دفع","thrust","twr","نسبة"))
+  return ar?`أقصى دفع كلي ${fmt(R.maxThrustKg,2)} كغم مقابل وزن ${fmt(S.auw/1000,2)} كغم = نسبة دفع/وزن ${fmt(R.twr,2)}. فوق 2 استجابة جيدة، 4+ رياضي قوي.`
+           :`Max total thrust ${fmt(R.maxThrustKg,2)} kg vs weight ${fmt(S.auw/1000,2)} kg = TWR ${fmt(R.twr,2)}. Above 2 is responsive, 4+ is strongly aerobatic.`;
+ if(has("تيار","بطارية","esc","current","battery","amp"))
+  return ar?`تيار التحويم ${fmt(R.hoverA,1)}A كلياً. عند أقصى دفع: ${fmt(R.maxAPerMotor,1)}A لكل محرك (حد المحرك ${S.motorMaxA}A، ESC ‏${S.escA}A) و${fmt(R.maxA,1)}A من البطارية (قدرتها المستمرة ${fmt(R.battMaxA,0)}A).`
+           :`Hover current ${fmt(R.hoverA,1)}A total. At max thrust: ${fmt(R.maxAPerMotor,1)}A per motor (motor limit ${S.motorMaxA}A, ESC ${S.escA}A) and ${fmt(R.maxA,1)}A from the battery (continuous rating ${fmt(R.battMaxA,0)}A).`;
+ if(has("استخدم","how to use","how do i use","usage"))
+  return ar?"١) اختر مثالاً قريباً من مسيّرتك. ٢) عدّل الوزن وKV والمروحة والبطارية لقيم أجزائك الحقيقية. ٣) راقب لوحة التحكم والتحذيرات. ٤) قارن إعدادات بديلة في تبويب المقارنة وصدّر تقريراً. ٥) تحقق بقياس دفع فعلي قبل الطيران."
+           :"1) Pick a preset close to your drone. 2) Edit weight, KV, prop and battery to your real parts. 3) Watch the dashboard and warnings. 4) Compare alternatives in the Compare tab and export a report. 5) Verify on a thrust stand before flying.";
+ return null;
+}
+async function sabAsk(q){
+ q=(q||"").trim();if(!q)return;
+ sabSay(q,true);$("#sabInput").value="";
+ const local=localAnswer(q);
+ if(local){sabSay(local);return;} /* local project data never leaves the device */
+ const wait=sabSay("");wait.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+ $("#sabSend").disabled=true;
+ try{
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),20000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+   body:JSON.stringify({message:q,project:"Drone Propulsion Lab",lang,history:sabHist.slice(-10)})});
+  const data=await res.json().catch(()=>({}));
+  if(res.ok&&data.reply){wait.textContent=data.reply;sabHist.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+  else wait.textContent=data.error||(lang==="ar"?"مساعد صابونة العام غير متاح حالياً — لكن أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً. جرّب الأسئلة المقترحة.":"The general Sabouna assistant is currently unavailable — but I answer project and your-data questions locally right away. Try the suggested questions.");
+ }catch(e){
+  wait.textContent=lang==="ar"?"مساعد صابونة العام غير متاح حالياً — لكن أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً. جرّب الأسئلة المقترحة.":"The general Sabouna assistant is currently unavailable — but I answer project and your-data questions locally right away. Try the suggested questions.";
+ }
+ $("#sabSend").disabled=false;
+ sabMsgs.scrollTop=sabMsgs.scrollHeight;
+}
+$("#sabSend").addEventListener("click",()=>sabAsk($("#sabInput").value));
+$("#sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")sabAsk(e.target.value)});
+/* ---------- init ---------- */
+applyLang();
+logEv(lang==="ar"?"جاهز — عدّل أي قيمة وتتحدث اللوحة فوراً":"Ready — edit any value and the dashboard updates instantly");
+</script>
+</body>
+</html>

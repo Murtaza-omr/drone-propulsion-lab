@@ -1,6 +1,6 @@
 # مختبر دفع المسيّرات | Drone Propulsion Lab
 
-**المبرمج مرتضى · Programmer Mortada**
+**المطور مرتضى · Developer Mortada**
 
 حاسبة دفع هندسية حقيقية للمسيّرات متعددة المراوح — مثل eCalc السويسري وMotoCalc الأمريكي، بالعربي والإنجليزي ومجاناً. تدخل المحرك (KV) والمروحة والبطارية والوزن الكلي، فيحسب المشروع فعلياً:
 
@@ -46,4 +46,4 @@ https://murtaza-omr.github.io/drone-propulsion-lab/
 4. Try alternatives (4S vs 6S, bigger prop) and save each in the Compare tab.
 5. Export the report, then verify on a thrust stand and with gradual safe flight testing.
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**

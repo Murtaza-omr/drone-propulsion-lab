@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مختبر دفع المسيّرات | Drone Propulsion Lab — المبرمج مرتضى</title>
+<title>مختبر دفع المسيّرات | Drone Propulsion Lab — المطور مرتضى</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2746%27 fill=%27%23ef2b2b%27/%3E%3Ccircle cx=%2735%27 cy=%2744%27 r=%279%27 fill=%27white%27/%3E%3Ccircle cx=%2765%27 cy=%2744%27 r=%279%27 fill=%27white%27/%3E%3Ccircle cx=%2735%27 cy=%2746%27 r=%274%27 fill=%27%23111%27/%3E%3Ccircle cx=%2765%27 cy=%2746%27 r=%274%27 fill=%27%23111%27/%3E%3C/svg%3E">
-<meta name="description" content="حاسبة دفع حقيقية للمسيّرات: محرك ومروحة وبطارية، دفع وخانق تحويم وزمن طيران وفحوص سلامة. Real drone propulsion calculator by Programmer Mortada.">
+<meta name="description" content="حاسبة دفع حقيقية للمسيّرات: محرك ومروحة وبطارية، دفع وخانق تحويم وزمن طيران وفحوص سلامة. Real drone propulsion calculator by Developer Mortada.">
 <style>
 :root{--bg:#07131c;--bg2:#0b2233;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.11);--line:rgba(255,255,255,.16);
 --txt:#eef7fb;--mut:#9fc3d4;--acc:#22d3ee;--acc2:#fb923c;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--red:#ef2b2b;
@@ -110,7 +110,7 @@ footer{margin-top:18px;text-align:center;color:var(--mut);font-size:13px;line-he
     <div>
       <h1 data-ar="مختبر دفع المسيّرات" data-en="Drone Propulsion Lab">مختبر دفع المسيّرات</h1>
       <p class="sub" data-ar="محرك + مروحة + بطارية = دفع حقيقي محسوب: خانق التحويم، زمن الطيران، التيار، وفحوص السلامة — قبل ما تشتري أو تطير." data-en="Motor + propeller + battery = real computed thrust: hover throttle, flight time, current and safety checks — before you buy or fly.">محرك + مروحة + بطارية = دفع حقيقي محسوب: خانق التحويم، زمن الطيران، التيار، وفحوص السلامة — قبل ما تشتري أو تطير.</p>
-      <p class="credit" data-ar="المبرمج مرتضى · Programmer Mortada" data-en="Programmer Mortada · المبرمج مرتضى">المبرمج مرتضى · Programmer Mortada</p>
+      <p class="credit" data-ar="المطور مرتضى · Developer Mortada" data-en="Developer Mortada · المطور مرتضى">المطور مرتضى · Developer Mortada</p>
     </div>
   </div>
   <button class="btn" id="langBtn">English</button>
@@ -177,7 +177,7 @@ footer{margin-top:18px;text-align:center;color:var(--mut);font-size:13px;line-he
 </section>
 
 <footer>
-  <span data-ar="مختبر دفع المسيّرات — المبرمج مرتضى / Programmer Mortada · أداة تخطيط هندسية، ليست بديلاً عن قياس الدفع الفعلي واختبار الطيران الآمن." data-en="Drone Propulsion Lab — Programmer Mortada / المبرمج مرتضى · An engineering planning tool, not a substitute for real thrust measurement and safe flight testing.">مختبر دفع المسيّرات — المبرمج مرتضى / Programmer Mortada · أداة تخطيط هندسية، ليست بديلاً عن قياس الدفع الفعلي واختبار الطيران الآمن.</span>
+  <span data-ar="مختبر دفع المسيّرات — المطور مرتضى / Developer Mortada · أداة تخطيط هندسية، ليست بديلاً عن قياس الدفع الفعلي واختبار الطيران الآمن." data-en="Drone Propulsion Lab — Developer Mortada / المطور مرتضى · An engineering planning tool, not a substitute for real thrust measurement and safe flight testing.">مختبر دفع المسيّرات — المطور مرتضى / Developer Mortada · أداة تخطيط هندسية، ليست بديلاً عن قياس الدفع الفعلي واختبار الطيران الآمن.</span>
 </footer>
 </div>
 
@@ -505,7 +505,7 @@ function download(name,content,type){
 }
 $("#expJson").addEventListener("click",()=>{
  const{thrustAt,elecAt,...clean}=R;
- download("drone-propulsion-report.json",JSON.stringify({by:"Programmer Mortada / المبرمج مرتضى",generatedAt:new Date().toISOString(),note:"Engineering estimate — verify on a real thrust stand before flying. Ct/Cp auto-estimated unless ctOv/cpOv set.",setup:S,results:clean,warnings:warnings(S,R).map(w=>({severity:w[0],message:w[1]}))},null,2),"application/json");
+ download("drone-propulsion-report.json",JSON.stringify({by:"Developer Mortada / المطور مرتضى",generatedAt:new Date().toISOString(),note:"Engineering estimate — verify on a real thrust stand before flying. Ct/Cp auto-estimated unless ctOv/cpOv set.",setup:S,results:clean,warnings:warnings(S,R).map(w=>({severity:w[0],message:w[1]}))},null,2),"application/json");
  logEv("JSON ↓");
 });
 $("#expCsv").addEventListener("click",()=>{
@@ -515,14 +515,14 @@ $("#expCsv").addEventListener("click",()=>{
   [k.twr[0],fmt(R.twr,2)],[k.hover[0]+" %",fmt(R.hoverThr,1)],[k.time[0],fmt(R.hoverMin,1)],
   [k.mixed[0],fmt(R.mixedMin,1)],[k.eff[0],fmt(R.effGW,1)],[k.score[0],R.score],
   ...detailRows(S,R),...warnings(S,R).map(w=>["⚠",w[1]]),
-  ["المبرمج مرتضى / Programmer Mortada",lang==="ar"?"تقدير هندسي — تحقق بقياس دفع فعلي":"Engineering estimate — verify on a thrust stand"]];
+  ["المطور مرتضى / Developer Mortada",lang==="ar"?"تقدير هندسي — تحقق بقياس دفع فعلي":"Engineering estimate — verify on a thrust stand"]];
  download("drone-propulsion-report.csv","\uFEFF"+rows.map(r=>r.map(q).join(",")).join("\n"),"text/csv;charset=utf-8");
  logEv("CSV ↓");
 });
 $("#copySum").addEventListener("click",async()=>{
  const txt=lang==="ar"
-  ?`مختبر دفع المسيّرات — المبرمج مرتضى\nمروحة ${S.propD}×${S.propPitch} · ${S.kv}KV · ${S.cells}S ${S.capacity}mAh · وزن ${fmt(S.auw,0)}g\nدفع/وزن ${fmt(R.twr,2)} · خانق تحويم ${fmt(R.hoverThr,0)}% · تحويم ${fmt(R.hoverMin,1)} د · مختلط ${fmt(R.mixedMin,1)} د · كفاءة ${fmt(R.effGW,1)} g/W · درجة ${R.score}/100`
-  :`Drone Propulsion Lab — Programmer Mortada\nProp ${S.propD}x${S.propPitch} · ${S.kv}KV · ${S.cells}S ${S.capacity}mAh · AUW ${fmt(S.auw,0)}g\nTWR ${fmt(R.twr,2)} · hover ${fmt(R.hoverThr,0)}% · hover ${fmt(R.hoverMin,1)} min · mixed ${fmt(R.mixedMin,1)} min · ${fmt(R.effGW,1)} g/W · score ${R.score}/100`;
+  ?`مختبر دفع المسيّرات — المطور مرتضى\nمروحة ${S.propD}×${S.propPitch} · ${S.kv}KV · ${S.cells}S ${S.capacity}mAh · وزن ${fmt(S.auw,0)}g\nدفع/وزن ${fmt(R.twr,2)} · خانق تحويم ${fmt(R.hoverThr,0)}% · تحويم ${fmt(R.hoverMin,1)} د · مختلط ${fmt(R.mixedMin,1)} د · كفاءة ${fmt(R.effGW,1)} g/W · درجة ${R.score}/100`
+  :`Drone Propulsion Lab — Developer Mortada\nProp ${S.propD}x${S.propPitch} · ${S.kv}KV · ${S.cells}S ${S.capacity}mAh · AUW ${fmt(S.auw,0)}g\nTWR ${fmt(R.twr,2)} · hover ${fmt(R.hoverThr,0)}% · hover ${fmt(R.hoverMin,1)} min · mixed ${fmt(R.mixedMin,1)} min · ${fmt(R.effGW,1)} g/W · score ${R.score}/100`;
  try{await navigator.clipboard.writeText(txt);logEv(T[lang].copied)}catch(e){logEv(txt)}
 });
 /* ---------- guide ---------- */
@@ -581,13 +581,13 @@ function renderQuick(){
 function localAnswer(q){
  const s=q.toLowerCase(),ar=lang==="ar",has=(...ws)=>ws.some(w=>s.includes(w));
  if(has("من صنع","من عمل","who made","who created","developer","مرتضى","mortada"))
-  return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى (Programmer Mortada)، وأنا صابونة AI مساعدك داخله."
-           :"I and this project were made by Programmer Mortada (المبرمج مرتضى); I'm Sabouna AI, your assistant inside it.";
+  return ar?"صنعني وطوّر هذا المشروع المطور مرتضى (Developer Mortada)، وأنا صابونة AI مساعدك داخله."
+           :"I and this project were made by Developer Mortada (المطور مرتضى); I'm Sabouna AI, your assistant inside it.";
  if(has("اسمك","your name","من انت","من أنت","who are you"))
   return ar?"أنا صابونة AI 🔴":"I'm Sabouna AI 🔴";
  if(has("ما هذا","شنو هذا","what is this","المشروع","project")&&!has("زمن","time","آمن","safe"))
-  return ar?"هذا مختبر دفع المسيّرات من المبرمج مرتضى: تدخل المحرك (KV) والمروحة والبطارية والوزن، فيحسب الدفع وخانق التحويم وزمن الطيران والتيارات وفحوص السلامة بمعادلات مروحة حقيقية — مثل eCalc لكن بالعربي ومجاني."
-           :"This is the Drone Propulsion Lab by Programmer Mortada: enter motor KV, propeller, battery and weight, and it computes thrust, hover throttle, flight time, currents and safety checks with real propeller equations — like eCalc, in Arabic and free.";
+  return ar?"هذا مختبر دفع المسيّرات من المطور مرتضى: تدخل المحرك (KV) والمروحة والبطارية والوزن، فيحسب الدفع وخانق التحويم وزمن الطيران والتيارات وفحوص السلامة بمعادلات مروحة حقيقية — مثل eCalc لكن بالعربي ومجاني."
+           :"This is the Drone Propulsion Lab by Developer Mortada: enter motor KV, propeller, battery and weight, and it computes thrust, hover throttle, flight time, currents and safety checks with real propeller equations — like eCalc, in Arabic and free.";
  if(has("أزيد","ازيد","أطول","more flight","increase","longer","كفاءة","efficiency"))
   return ar?`كفاءتك الحالية ${fmt(R.effGW,1)} g/W. أكبر مكاسب زمن الطيران عادة: مراوح أكبر وأبطأ (KV أقل)، تخفيف الوزن، وبطارية أكبر — لكن راقب خانق التحويم وتيار المحرك. جرّب في تبويب المقارنة: احفظ إعدادك، غيّر المروحة/البطارية، واحفظ ثانية وقارن. حمولة إضافية ممكنة حتى خانق 65%: ${fmt(Math.max(0,R.maxAuw65-S.auw),0)} غرام.`
            :`Your current efficiency is ${fmt(R.effGW,1)} g/W. Biggest flight-time wins are usually bigger, slower props (lower KV), less weight, and a bigger battery — while watching hover throttle and motor current. Use Compare: save this setup, change prop/battery, save again and compare. Extra payload possible to 65% throttle: ${fmt(Math.max(0,R.maxAuw65-S.auw),0)} g.`;
